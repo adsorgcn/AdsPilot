@@ -2,7 +2,7 @@
 name: sem
 version: 2.2.3
 description: "SEM 与付费投流（AdsPilot）：说「SEM」或「付费投流」，加载 AdsPilot 工程书与本地工具/MCP，带用户从环境自检、建站选品、上线投放到无人值守日循环。"
-author: adsorgcn
+author: iLang Inc.
 homepage: https://ilang.ai
 license: MIT
 say:
