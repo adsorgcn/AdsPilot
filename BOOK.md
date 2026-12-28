@@ -1,7 +1,7 @@
 ::ILANG::v5.0::ENGINEERING_BOOK
 [TYPE:engineering_book]
 [ID:ADSPILOT-SEM]
-[VERSION:2.2.3]
+[VERSION:2.2.4]
 [DATE:2026-11-22]
 [LANG:zh]
 
