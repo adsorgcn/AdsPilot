@@ -2,6 +2,18 @@
 
 规则：主.次.末。日常改动只动末位；「迭代小版本」动中间位；大版本第一位由老板决定。三处一致：VERSION、本文件最上面一条、git tag。本文件记细节，README 的「进度记录」记叙事，每版两处都写。
 
+## 2.3.0（2026-12-30）谷歌 Ads API 权限判定环：只判不替做
+
+developer token 落日后，Google Ads API 的级别随 Google Cloud 项目走，Basic 以品牌验证为前提，品牌验证看账号对首页顶级私有域的所有权，三道门（同意屏与品牌提交、桌面 OAuth 客户端、Apply for access）谷歌只留了控制台。这版不替用户走这三道门，只判三样、给一张带值的清单；冻结内核 `core/judge/judge.py` 的 `WEIGHTS`、`TH`、`f_v5` 与 `ADJUST_ORDER_*` 逐字不变，已有 39 个接口的契约不动。
+
+一，新脚本 `plugins/traffic/google-ads/access_check.py`（只用标准库）三个子命令：`site` 判用户产品站够不够品牌验证（https、公网域、自有域而非 ai.studio / run.app / workers.dev / github.io 等共享子域、首页可达且不跳域、无登录墙、title 与 description、正文够不够说清产品、应用名与首页一致、隐私政策链接且同域且有实质内容且提到 Google、条款、联系方式、无占位符），同时输出 facts（含站内高频词 `site_terms`）、11 步带值的控制台 `checklist` 与申请表答案 `slots`；`answers` 判 Agent 按 slots 写的答案（槽位齐全、网址同域、描述 60 到 250 词且含应用名或域名与至少两个站内词、与内置模板句四元词组重合率不超过 0.25 且无空话、邮箱域、能力含 Keyword Planning、系列类型含 Search、Yes/No 字面、无令牌形态），两个用户的答案因此不会一样；`tier` 用用户自有凭据打一次只读探针（1 次账号查询加 1 次 KeywordPlanIdeaService 最小请求）分级 `basic_or_above` / `explorer` / `test` / `credentials` / `unknown`。不带 `--apply` 时 `site` 只判 `--html` 给的本地页、`tier` 只回计划；对谷歌控制台、表单、Search Console、Cloudflare 零写零提交。
+
+二，接口与注册：`traffic/google-ads` manifest 加 `access_check` 动作（插件版本 2.3.0），统一接口 `traffic.google-ads.access_check`（第 40 个）带请求与响应 schema 与离线样例；`interface_runner.py` 对 kind 为 `tier`、或 `site` 无 `html` 的请求在未 apply 时返回 dry_run 计划，apply 时追加 `--apply`；`schemas/interfaces.json` 与 `docs/接口盘点.md` 重生成。
+
+三，工程书与技能：`BOOK.md` 新增 `M0_GOOGLE_ACCESS`（进入条件、判站、写并判答案、交清单由用户自己点、等谷歌与被拒重判、换 token 与探针验级、Ads API 项目不挂账单与免费试用的红线）与两条 RULE、一条 RUBRIC（S9）、两条 FALLBACK；技能新增触发词「开谷歌API」（只走本环），`skills/sem.md`、`.dsh/skills/sem/SKILL.md`、`integrations/dsh/SKILL.md`、`integrations/dsh/index.mjs` 与 Node 测试同步；`plugins/traffic/google-ads/使用方法.md` 加「权限判定」一节。
+
+自测与真实世界：`access_check.py --selftest`（可注册域、合格站、共享子域、登录墙、无隐私链接、清单与槽位、模板句与具体描述、探针分级）、`tests/run.sh` 全量、`adspilot.py --selftest` 40/40、`validate.py --all` 与 `--interfaces`、Node 测试与严格 iLang 语法检查全部通过。Basic 与 Explorer 内嵌申请表的字段官方未公布，所有者账号里没有 Explorer 级项目可看，答案槽位按 Standard 外链表单的 11 题反推，多出来的题由 Agent 按同一规则现答。
+
 ## 2.2.4（2026-12-28）engines.dsh 去掉上限，DeepSeek Harness 0.3.0 起可装
 
 插件声明的宿主范围从 `>=0.2.1-rc.5 <0.3.0` 改为 `>=0.2.1-rc.5`。DeepSeek Harness 0.3.0 起的版本（含 0.4.0-rc.1）此前被兼容性检查拒装，宿主按 includePrerelease 判范围，去掉上限后预发布版也能装。冻结内核、脚本、工程书正文与技能都逐字不变，只有版本号跟着走。

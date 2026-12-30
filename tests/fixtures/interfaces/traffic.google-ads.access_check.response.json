@@ -1,0 +1,285 @@
+{
+  "type": "adspilot.access_check",
+  "kind": "site",
+  "mode": "offline",
+  "verdict": "pass",
+  "results": [
+    {
+      "check": "https",
+      "status": "pass",
+      "detail": "https",
+      "fix": ""
+    },
+    {
+      "check": "public_host",
+      "status": "pass",
+      "detail": "www.lumendesk.co",
+      "fix": ""
+    },
+    {
+      "check": "own_domain",
+      "status": "pass",
+      "detail": "lumendesk.co",
+      "fix": ""
+    },
+    {
+      "check": "homepage_reachable",
+      "status": "skip",
+      "detail": "offline（带 --apply 才实际请求）",
+      "fix": ""
+    },
+    {
+      "check": "no_login_wall",
+      "status": "pass",
+      "detail": "无密码框",
+      "fix": ""
+    },
+    {
+      "check": "title_and_description",
+      "status": "pass",
+      "detail": "title=Lumen Keyword Desk for Google Ads",
+      "fix": ""
+    },
+    {
+      "check": "describes_product",
+      "status": "pass",
+      "detail": "170 words",
+      "fix": ""
+    },
+    {
+      "check": "app_name_on_homepage",
+      "status": "pass",
+      "detail": "Lumen Keyword Desk",
+      "fix": ""
+    },
+    {
+      "check": "privacy_link_on_homepage",
+      "status": "pass",
+      "detail": "https://www.lumendesk.co/privacy",
+      "fix": ""
+    },
+    {
+      "check": "privacy_same_domain",
+      "status": "pass",
+      "detail": "lumendesk.co",
+      "fix": ""
+    },
+    {
+      "check": "privacy_page_content",
+      "status": "pass",
+      "detail": "260 words",
+      "fix": ""
+    },
+    {
+      "check": "privacy_mentions_google",
+      "status": "pass",
+      "detail": "",
+      "fix": ""
+    },
+    {
+      "check": "terms_link",
+      "status": "pass",
+      "detail": "https://www.lumendesk.co/terms",
+      "fix": ""
+    },
+    {
+      "check": "terms_same_domain",
+      "status": "pass",
+      "detail": "lumendesk.co",
+      "fix": ""
+    },
+    {
+      "check": "contact_on_site",
+      "status": "pass",
+      "detail": "support email 与站同域：lumendesk.co",
+      "fix": ""
+    },
+    {
+      "check": "no_placeholders",
+      "status": "pass",
+      "detail": "",
+      "fix": ""
+    }
+  ],
+  "summary": {
+    "pass": 15,
+    "warn": 0,
+    "fail": 0,
+    "skip": 1
+  },
+  "facts": {
+    "homepage_url": "https://www.lumendesk.co/",
+    "final_url": "https://www.lumendesk.co/",
+    "host": "www.lumendesk.co",
+    "registrable_domain": "lumendesk.co",
+    "shared_host": "",
+    "title": "Lumen Keyword Desk for Google Ads",
+    "description": "Lumen Keyword Desk plans search campaigns for small ecommerce stores from their own Google Ads account.",
+    "app_name": "Lumen Keyword Desk",
+    "privacy_url": "https://www.lumendesk.co/privacy",
+    "terms_url": "https://www.lumendesk.co/terms",
+    "support_email": "hello@lumendesk.co",
+    "emails_found": [
+      "hello@lumendesk.example"
+    ],
+    "word_count": 170,
+    "site_terms": [
+      "reads",
+      "performance",
+      "proposes",
+      "exact",
+      "phrase",
+      "match",
+      "product",
+      "catalog",
+      "builds",
+      "paused",
+      "review",
+      "uploads"
+    ]
+  },
+  "checklist": [
+    {
+      "step": 1,
+      "where": "console.cloud.google.com → 新建项目",
+      "by": "user",
+      "value": "项目名建议 Lumen Keyword Desk；这个项目不挂账单账户、不进 300 美元免费试用；和 AI Studio 升级付费用的项目分开"
+    },
+    {
+      "step": 2,
+      "where": "APIs & Services → Library → Google Ads API → 启用",
+      "by": "user",
+      "value": "启用即 Test 级（只能测试账号）"
+    },
+    {
+      "step": 3,
+      "where": "Google Auth Platform → Branding",
+      "by": "user",
+      "value": {
+        "app_name": "Lumen Keyword Desk",
+        "user_support_email": "hello@lumendesk.co",
+        "app_home_page": "https://www.lumendesk.co/",
+        "privacy_policy": "https://www.lumendesk.co/privacy",
+        "terms_of_service": "https://www.lumendesk.co/terms",
+        "authorized_domains": [
+          "lumendesk.co"
+        ],
+        "developer_contact": "hello@lumendesk.co"
+      }
+    },
+    {
+      "step": 4,
+      "where": "Google Auth Platform → Audience",
+      "by": "user",
+      "value": "User type 选 External；点 Publish app 推到 In production"
+    },
+    {
+      "step": 5,
+      "where": "Google Auth Platform → Data access → Add or remove scopes",
+      "by": "user",
+      "value": [
+        "https://www.googleapis.com/auth/adwords",
+        "https://www.googleapis.com/auth/datamanager"
+      ]
+    },
+    {
+      "step": 6,
+      "where": "Google Auth Platform → Clients → Create client → Desktop app",
+      "by": "user",
+      "value": "下载 JSON；client_id 与 client_secret 存进 DSH 账本或仓库外 0600 文件（GOOGLE_ADS_CLIENT_ID / GOOGLE_ADS_CLIENT_SECRET），不进仓库不进对话"
+    },
+    {
+      "step": 7,
+      "where": "search.google.com/search-console",
+      "by": "user",
+      "value": "用同一个谷歌账号验证 lumendesk.co 的所有权：网域资源走 DNS TXT，网址前缀资源走 HTML 文件或 meta 标签；在 Google 买的域名免这一步"
+    },
+    {
+      "step": 8,
+      "where": "Google Auth Platform → Branding → Submit for verification",
+      "by": "user",
+      "value": "提交品牌验证；人审约 2 到 3 个工作日，回信到 developer contact；被拒把邮件原话贴给 Agent 再判"
+    },
+    {
+      "step": 9,
+      "where": "console.cloud.google.com/google/ads-apis/overview → Upgrade access level → Apply for access",
+      "by": "user",
+      "value": "Test → Explorer，自动审；表里要写字的地方按 slots 里判过的答案填"
+    },
+    {
+      "step": 10,
+      "where": "同一页 → Upgrade access level → Apply for access",
+      "by": "user",
+      "value": "品牌验证通过后再点：Explorer → Basic，自动审，通常几分钟"
+    },
+    {
+      "step": 11,
+      "where": "本机",
+      "by": "agent",
+      "value": "python3 plugins/traffic/google-ads/oauth_helper.py --apply --out-env <仓库外文件>；再 python3 plugins/traffic/google-ads/access_check.py tier --apply"
+    }
+  ],
+  "slots": [
+    {
+      "slot": "business_and_tool_description",
+      "required": true,
+      "constraints": "60 到 250 词；必须出现 app_name 与可注册域名，并用到 site_terms 里至少 2 个词；写清楚谁用、对自己哪个 Google Ads 账号做什么（建搜索系列、拉报表、回传转化、关键词规划）；不写模板句与空话",
+      "hint_facts": [
+        "title",
+        "description",
+        "site_terms",
+        "registrable_domain"
+      ]
+    },
+    {
+      "slot": "company_website",
+      "required": true,
+      "value": "https://www.lumendesk.co/"
+    },
+    {
+      "slot": "public_homepage_url",
+      "required": true,
+      "value": "https://www.lumendesk.co/",
+      "constraints": "公开可访问，不能是 localhost 或登录后页面"
+    },
+    {
+      "slot": "contact_email",
+      "required": true,
+      "value": "hello@lumendesk.co",
+      "constraints": "优先站同域邮箱；免费邮箱能用但偏弱"
+    },
+    {
+      "slot": "campaign_types",
+      "required": true,
+      "value": "Search"
+    },
+    {
+      "slot": "capabilities",
+      "required": true,
+      "value": [
+        "Campaign Creation",
+        "Campaign Management",
+        "Reporting",
+        "Keyword Planning Services"
+      ]
+    },
+    {
+      "slot": "external_users",
+      "required": true,
+      "value": "No",
+      "constraints": "只给本人账号用填 No；给客户或别人的账号用填 Yes（谷歌会要求 RMF）"
+    },
+    {
+      "slot": "third_party_tool",
+      "required": true,
+      "value": "Yes",
+      "constraints": "AdsPilot 是开源第三方工具，在本人机器上用本人凭据运行，照实填 Yes"
+    },
+    {
+      "slot": "google_representative",
+      "required": false,
+      "value": "No"
+    }
+  ],
+  "next": "按 checklist 自己到控制台点；表里的字按 slots 写好用 answers 判；能不能过是谷歌审"
+}

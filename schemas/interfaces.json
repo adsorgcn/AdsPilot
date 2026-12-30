@@ -938,6 +938,44 @@
     "fixture": "tests/fixtures/interfaces/selfcheck.validate.request.json"
   },
   {
+    "id": "traffic.google-ads.access_check",
+    "script": "plugins/traffic/google-ads/access_check.py",
+    "argv_template": [
+      "{kind}",
+      "--url={url}",
+      "--app-name={app_name}",
+      "--support-email={support_email}",
+      "--html={html:json}",
+      "--answers={answers:json}"
+    ],
+    "request_schema": "schemas/interfaces/traffic.access_check.request.schema.json",
+    "response_schema": "schemas/interfaces/traffic.access_check.response.schema.json",
+    "exit_codes": {
+      "0": "success",
+      "2": "needs_human",
+      "3": "retry",
+      "4": "configuration",
+      "1": "error"
+    },
+    "dry_run_default": true,
+    "external_apis": [
+      "Google Ads 后台（manual 路，Agent 在用户浏览器里操作）",
+      "googleads.googleapis.com searchStream（api 路，用户自有凭据）",
+      "googleads.googleapis.com campaignBudgets/campaigns/campaignCriteria/adGroups/adGroupCriteria/adGroupAds/conversionActions:mutate、uploadConversionAdjustments（api 路）",
+      "datamanager.googleapis.com events:ingest（api 路的转化上传，新接入必走）",
+      "oauth2.googleapis.com token",
+      "用户自己的产品站（access_check site/answers：只读 GET 首页、隐私、条款）",
+      "googleads.googleapis.com KeywordPlanIdeaService generateKeywordIdeas（access_check tier：只读探针）"
+    ],
+    "status": "alpha",
+    "selftest": [
+      "adspilot.py",
+      "traffic.google-ads.access_check",
+      "--selftest"
+    ],
+    "fixture": "tests/fixtures/interfaces/traffic.google-ads.access_check.request.json"
+  },
+  {
     "id": "traffic.google-ads.budget",
     "script": "plugins/traffic/google-ads/budget_api.py",
     "argv_template": [
@@ -960,7 +998,9 @@
       "googleads.googleapis.com searchStream（api 路，用户自有凭据）",
       "googleads.googleapis.com campaignBudgets/campaigns/campaignCriteria/adGroups/adGroupCriteria/adGroupAds/conversionActions:mutate、uploadConversionAdjustments（api 路）",
       "datamanager.googleapis.com events:ingest（api 路的转化上传，新接入必走）",
-      "oauth2.googleapis.com token"
+      "oauth2.googleapis.com token",
+      "用户自己的产品站（access_check site/answers：只读 GET 首页、隐私、条款）",
+      "googleads.googleapis.com KeywordPlanIdeaService generateKeywordIdeas（access_check tier：只读探针）"
     ],
     "status": "alpha",
     "selftest": [
@@ -993,7 +1033,9 @@
       "googleads.googleapis.com searchStream（api 路，用户自有凭据）",
       "googleads.googleapis.com campaignBudgets/campaigns/campaignCriteria/adGroups/adGroupCriteria/adGroupAds/conversionActions:mutate、uploadConversionAdjustments（api 路）",
       "datamanager.googleapis.com events:ingest（api 路的转化上传，新接入必走）",
-      "oauth2.googleapis.com token"
+      "oauth2.googleapis.com token",
+      "用户自己的产品站（access_check site/answers：只读 GET 首页、隐私、条款）",
+      "googleads.googleapis.com KeywordPlanIdeaService generateKeywordIdeas（access_check tier：只读探针）"
     ],
     "status": "alpha",
     "selftest": [
@@ -1028,7 +1070,9 @@
       "googleads.googleapis.com searchStream（api 路，用户自有凭据）",
       "googleads.googleapis.com campaignBudgets/campaigns/campaignCriteria/adGroups/adGroupCriteria/adGroupAds/conversionActions:mutate、uploadConversionAdjustments（api 路）",
       "datamanager.googleapis.com events:ingest（api 路的转化上传，新接入必走）",
-      "oauth2.googleapis.com token"
+      "oauth2.googleapis.com token",
+      "用户自己的产品站（access_check site/answers：只读 GET 首页、隐私、条款）",
+      "googleads.googleapis.com KeywordPlanIdeaService generateKeywordIdeas（access_check tier：只读探针）"
     ],
     "status": "alpha",
     "selftest": [
@@ -1065,7 +1109,9 @@
       "googleads.googleapis.com searchStream（api 路，用户自有凭据）",
       "googleads.googleapis.com campaignBudgets/campaigns/campaignCriteria/adGroups/adGroupCriteria/adGroupAds/conversionActions:mutate、uploadConversionAdjustments（api 路）",
       "datamanager.googleapis.com events:ingest（api 路的转化上传，新接入必走）",
-      "oauth2.googleapis.com token"
+      "oauth2.googleapis.com token",
+      "用户自己的产品站（access_check site/answers：只读 GET 首页、隐私、条款）",
+      "googleads.googleapis.com KeywordPlanIdeaService generateKeywordIdeas（access_check tier：只读探针）"
     ],
     "status": "alpha",
     "selftest": [
@@ -1097,7 +1143,9 @@
       "googleads.googleapis.com searchStream（api 路，用户自有凭据）",
       "googleads.googleapis.com campaignBudgets/campaigns/campaignCriteria/adGroups/adGroupCriteria/adGroupAds/conversionActions:mutate、uploadConversionAdjustments（api 路）",
       "datamanager.googleapis.com events:ingest（api 路的转化上传，新接入必走）",
-      "oauth2.googleapis.com token"
+      "oauth2.googleapis.com token",
+      "用户自己的产品站（access_check site/answers：只读 GET 首页、隐私、条款）",
+      "googleads.googleapis.com KeywordPlanIdeaService generateKeywordIdeas（access_check tier：只读探针）"
     ],
     "status": "alpha",
     "selftest": [
@@ -1129,7 +1177,9 @@
       "googleads.googleapis.com searchStream（api 路，用户自有凭据）",
       "googleads.googleapis.com campaignBudgets/campaigns/campaignCriteria/adGroups/adGroupCriteria/adGroupAds/conversionActions:mutate、uploadConversionAdjustments（api 路）",
       "datamanager.googleapis.com events:ingest（api 路的转化上传，新接入必走）",
-      "oauth2.googleapis.com token"
+      "oauth2.googleapis.com token",
+      "用户自己的产品站（access_check site/answers：只读 GET 首页、隐私、条款）",
+      "googleads.googleapis.com KeywordPlanIdeaService generateKeywordIdeas（access_check tier：只读探针）"
     ],
     "status": "alpha",
     "selftest": [
@@ -1161,7 +1211,9 @@
       "googleads.googleapis.com searchStream（api 路，用户自有凭据）",
       "googleads.googleapis.com campaignBudgets/campaigns/campaignCriteria/adGroups/adGroupCriteria/adGroupAds/conversionActions:mutate、uploadConversionAdjustments（api 路）",
       "datamanager.googleapis.com events:ingest（api 路的转化上传，新接入必走）",
-      "oauth2.googleapis.com token"
+      "oauth2.googleapis.com token",
+      "用户自己的产品站（access_check site/answers：只读 GET 首页、隐私、条款）",
+      "googleads.googleapis.com KeywordPlanIdeaService generateKeywordIdeas（access_check tier：只读探针）"
     ],
     "status": "alpha",
     "selftest": [

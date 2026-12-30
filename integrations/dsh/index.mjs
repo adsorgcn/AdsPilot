@@ -365,7 +365,7 @@ export function bookDefinition(options = normalize({}), fetchImpl) {
 
   return {
     name: 'adspilot_book',
-    description: '取「SEM / 付费投流」工程书（AdsPilot：装机与凭据账本、建落地位与选品第一条、建系列与点击闭环、无人值守日循环与双轨哨兵、7 天验收与校准、状态汇报）。书随包带着；联网时可从镜像核对清单摘要取最新版，取不到就用包内自带的那份。先 part=toc 看目录，再按段取：head、M0_SETUP..M5_REPORT、tail。只在 sem 技能让你取的时候调用。',
+    description: '取「SEM / 付费投流」工程书（AdsPilot：装机与凭据账本、谷歌 Ads API 权限判定、建落地位与选品第一条、建系列与点击闭环、无人值守日循环与双轨哨兵、7 天验收与校准、状态汇报）。书随包带着；联网时可从镜像核对清单摘要取最新版，取不到就用包内自带的那份。先 part=toc 看目录，再按段取：head、M0_SETUP..M5_REPORT、tail。只在 sem 技能让你取的时候调用。',
     parameters: {
       type: 'object',
       properties: {
@@ -403,12 +403,12 @@ export function bookDefinition(options = normalize({}), fetchImpl) {
 export function skillDefinition() {
   return {
     name: SKILL_NAME,
-    description: 'SEM 与付费投流（AdsPilot）：用户说「SEM」或「付费投流」、想在自有 Google Ads 与联盟账号下做落地页、选品投放、转化回传与无人值守日循环时加载。通过 adspilot_book 按环推进，结合本地 mcp-adspilot 或脚本执行。',
-    whenToUse: '用户提到 SEM、付费投流、AdsPilot、Google Ads 联盟投放、开局建站或日常循环时。',
-    say: ['SEM', '付费投流'],
+    description: 'SEM 与付费投流（AdsPilot）：用户说「SEM」或「付费投流」、想在自有 Google Ads 与联盟账号下做落地页、选品投放、转化回传与无人值守日循环时加载；说「开谷歌API」只走谷歌 Ads API 权限判定环（判站、判答案、给清单、探针验级，用户自己申请）。通过 adspilot_book 按环推进，结合本地 mcp-adspilot 或脚本执行。',
+    whenToUse: '用户提到 SEM、付费投流、开谷歌API、AdsPilot、Google Ads 联盟投放、Google Ads API 权限、开局建站或日常循环时。',
+    say: ['SEM', '付费投流', '开谷歌API'],
     source: 'runtime',
     content: skillContent(),
-    metadata: { plugin: 'adspilot', version: VERSION, say: ['SEM', '付费投流'] },
+    metadata: { plugin: 'adspilot', version: VERSION, say: ['SEM', '付费投流', '开谷歌API'] },
   };
 }
 

@@ -10,7 +10,7 @@
 
 Traditional ad SaaS is built as "the platform works for you": you log into its back office, hand it your accounts, pay monthly, and it builds campaigns, reads reports and moves budgets for you. That shape cannot avoid login, billing, tenants and hosted tokens, and it always makes the judgment calls for you, out of sight.
 
-AdsPilot is built the other way round: "your agent works for you". There is no program to compile, no back office, no account system. The repository is a set of usage methods written for agents, plus small scripts that use only the Python standard library (along with 39 structured JSON / MCP tools and the `adspilot` DeepSeek Harness bundle). The usage methods are written in [iLang](https://ilang.ai), so Claude Code, Codex, DSH or any other capable agent reads the same text and executes it the same way. Your agent reads the entry file, checks whether this machine qualifies for unattended operation, then follows the usage methods on your own Google Ads and CJ / Impact accounts: build campaigns, pull reports, reconcile commissions, feed conversions back, one round a day.
+AdsPilot is built the other way round: "your agent works for you". There is no program to compile, no back office, no account system. The repository is a set of usage methods written for agents, plus small scripts that use only the Python standard library (along with 40 structured JSON / MCP tools and the `adspilot` DeepSeek Harness bundle). The usage methods are written in [iLang](https://ilang.ai), so Claude Code, Codex, DSH or any other capable agent reads the same text and executes it the same way. Your agent reads the entry file, checks whether this machine qualifies for unattended operation, then follows the usage methods on your own Google Ads and CJ / Impact accounts: build campaigns, pull reports, reconcile commissions, feed conversions back, one round a day.
 
 It splits in two along one rule: **anything that talks to an external API is a plugin; everything else is core.** The core depends on no external service. Remove any plugin and the core still runs, only dumber. Adding a platform or a network means adding one directory; the core does not change.
 
@@ -31,7 +31,7 @@ skills/       DSH runtime skill (sem, triggered by SEM or 付费投流)
 BOOK.md       iLang v5 engineering book (M0_SETUP..M5_REPORT, served via adspilot_book)
 integrations/ host wiring: DSH Cordis bundle entry (index.mjs), MCP template, handoff & tests
 soul/         default SOUL, SOUL interface, SOUL API interface
-schemas/      manifest · judgment · report · traffic-spec · traffic-report · commissions · 39 interface schemas
+schemas/      manifest · judgment · report · traffic-spec · traffic-report · commissions · 40 interface schemas
 reference/    pinned iLang runtime & grammar validator · affiliate-design · v1 handoff
 ```
 
@@ -39,7 +39,7 @@ The architecture one-pager is `ARCHITECTURE.md`; changing it needs the owner's s
 
 ## Where things stand
 
-As of 2026-11-22, version 2.2.3. Every part below has code, a usage method and a self-test; the difference is whether it has touched the real world.
+As of 2026-12-30, version 2.3.0. Every part below has code, a usage method and a self-test; the difference is whether it has touched the real world.
 
 | Part | State | Real world |
 |---|---|---|
@@ -52,6 +52,7 @@ As of 2026-11-22, version 2.2.3. Every part below has code, a usage method and a
 | Unattended loop & sentinel | done | external writes gated by centralized dual opt-in (`--apply` plus literal `config.apply=true`), missing/stale commission reports mark performance unknown, shipped schedulers default explicitly to `--dry-run`, plus `retry_later`, 7-day simulation and sanitized sentinel alerts; real 7-day run awaits student environment |
 | Default SOUL | done | money in USD converted to account currency; bids and budgets follow Google recommendations; bidding defaults to maximize clicks; custom boundaries enforced in code; thresholds await real-data calibration |
 | Plugin Google Ads | **live-tested on a real account** | campaign CRUD, bids, pause/negative, report pull and Data Manager upload (validate-only) verified in 2.0.x; new `oauth_helper.py` verified via offline selftest |
+| Google Ads API access judge (judge only, never apply on the user's behalf) | done | `access_check.py` judges the product site, the application answers and the live access tier, and emits an 11-step pre-filled console checklist; offline selftests pass; the user applies, the agent never clicks or submits; live probe awaits user credentials |
 | Plugin CJ | **live-tested on a real account** | offers (187 advertisers, paged), link with sid, commissions in windows, chargebacks: all pass (read-only) |
 | Plugin Impact | **read-only test with real credentials** | auth passes; with zero joined programs offers/commissions/chargebacks return 0 rows and Contracts degrades gracefully on 403; `epc` stays null until post-launch report data |
 | Plugin judgment llm / jev / soul-api / _template | done | aligned `--soul` and JSON contracts, plus `_template` and local loopback selftests; real paid endpoints not called |
@@ -59,13 +60,15 @@ As of 2026-11-22, version 2.2.3. Every part below has code, a usage method and a
 | Offer rule 1 (keyword bid < earnings per click) | **live-tested on a real account** | top 10 CJ offers checked against real bids: 3 pass, 7 out; passing keywords go straight to campaign creation |
 | Plugin keywords (Google Ads Keyword Planner) | **live-tested on a real account** | homepage URL as seed yields category keywords with monthly searches and top-of-page bids |
 | DSH 3.1 bundle, Engineering Book & handoff | done | ships in-repo npm bundle `adspilot` (with `ilang.ai` homepage & bilingual search metadata), `BOOK.md`, `sem` skill (`SEM` / `付费投流`), `adspilot_book` paginated tool and `dsh.handoff`; 16 Node tests and strict iLang lint pass |
-| JSON CLI and MCP | done | 39 interfaces share `write_gate.py` dual-opt-in enforcement with `daily.py`; 137 truth-table and isolated spy regression checks pass offline |
+| JSON CLI and MCP | done | 40 interfaces share `write_gate.py` dual-opt-in enforcement with `daily.py`; 137 truth-table and isolated spy regression checks pass offline |
 | Plugin ipintel (ipapi.is) | alpha | offline sample |
 | Seven-day acceptance and calibration proposals | done | read-only ledger P90 attribution lag plus per-run FX/dedupe snapshots; 7-day simulation acceptance and calibration self-tests pass; live 7-day run requires student environment |
 
-The previous live-account records remain in the table above. Release 2.2.3 fixes post-upload zero-conversion miscounting and false stop-loss pauses or budget cuts on missing or stale commission reports, without new live-account runs; SOUL threshold calibration and a real seven-day run still belong to a student's environment.
+The previous live-account records remain in the table above. Release 2.3.0 adds the Google Ads API access judge (judge only, never apply on the user's behalf) without new live-account runs; SOUL threshold calibration and a real seven-day run still belong to a student's environment.
 
 ## Progress log
+
+**2026-12-30, 2.3.0.** With developer tokens gone, Google Ads API access follows the Google Cloud project, Basic requires brand verification, and Google keeps the three gates console-only. This release does not walk those gates for the user; it adds a judge-only ring. `access_check.py site` judges whether the user's product site meets brand verification (own domain rather than a shared subdomain such as ai.studio or run.app, a homepage that explains the product, a same-domain privacy policy that mentions Google user data, no login wall, no placeholders) and emits an 11-step pre-filled console checklist plus the application answer slots; `answers` judges whether the agent's draft answers are written from this site (app name, domain and site terms present, template overlap rejected, so two users never submit the same text); `tier` probes the live access level with the user's own credentials (Basic, Explorer, Test). The user clicks, submits and verifies the domain; Google decides. Interfaces grow to 40, the Engineering Book gains `M0_GOOGLE_ACCESS`, and the skill gains the trigger `开谷歌API`. All offline self-tests, 40 interface checks, Node tests and strict iLang lints pass; `f_v5` is untouched and no real account was touched.
 
 **2026-11-22, 2.2.3.** Fixed an independent stop-loss bug where uploaded conversions or missing/stale commission reports could be treated as zero conversions, while keeping the frozen `f_v5` kernel untouched byte for byte. Previously `reconcile.py` returned only un-uploaded conversions in `rows`, and `daily.py` read that upload queue for campaign and keyword performance, so a conversion uploaded in one round looked like zero conversions in the next; a missing or stale commission report hit the same zero-conversion fallback and could falsely trigger `pause` or `budget_down`. Two invariants are now enforced and tested together: first, uploaded means never re-uploaded (`rows` stays upload-only) while `window_rows` and historical ledger conversions still count toward campaign, keyword, and report performance in the same window; second, a missing, failed, stale, or window-mismatched commission report marks conversion performance unknown (`None`), skipping conversion- and ROI-dependent `pause` and `budget_down` rules (and preventing blind `budget_up` past unverified gates) while hard spend limits (`test_spend_total` / `caps.stop_loss_spend`) and CPC caps fire normally. Operators who already enabled unattended live writes should manually review prior conversion-dependent pause or budget-down actions. New `reconcile`, `judge`, and `daily` regression self-tests plus `tests/run.sh`, 7-day simulation acceptance, and 16 Node tests all pass; no real account was touched.
 

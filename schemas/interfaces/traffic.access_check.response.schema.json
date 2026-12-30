@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "traffic.access_check response",
+  "anyOf": [
+    {
+      "type": "object",
+      "properties": {
+        "interface": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dry_run": {
+          "const": true
+        }
+      },
+      "required": [
+        "interface",
+        "action",
+        "dry_run"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "adspilot.access_check"
+        },
+        "kind": {
+          "enum": [
+            "site",
+            "answers",
+            "tier"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "offline",
+            "live"
+          ]
+        },
+        "verdict": {
+          "enum": [
+            "pass",
+            "warn",
+            "fail"
+          ]
+        },
+        "level": {
+          "enum": [
+            "basic_or_above",
+            "explorer",
+            "test",
+            "credentials",
+            "unknown"
+          ]
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "check": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "enum": [
+                  "pass",
+                  "warn",
+                  "fail",
+                  "skip"
+                ]
+              },
+              "detail": {
+                "type": "string"
+              },
+              "fix": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "check",
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "pass": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "warn": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fail": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "skip": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "pass",
+            "warn",
+            "fail",
+            "skip"
+          ],
+          "additionalProperties": false
+        },
+        "facts": {
+          "type": "object"
+        },
+        "checklist": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "where": {
+                "type": "string",
+                "minLength": 1
+              },
+              "by": {
+                "enum": [
+                  "user",
+                  "agent"
+                ]
+              },
+              "value": {
+                "type": [
+                  "string",
+                  "object",
+                  "array"
+                ]
+              }
+            },
+            "required": [
+              "step",
+              "where",
+              "by",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slot": {
+                "type": "string",
+                "minLength": 1
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "value": {
+                "type": [
+                  "string",
+                  "array"
+                ]
+              },
+              "constraints": {
+                "type": "string"
+              },
+              "hint_facts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "slot",
+              "required"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "next": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "kind",
+        "mode",
+        "verdict",
+        "results",
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

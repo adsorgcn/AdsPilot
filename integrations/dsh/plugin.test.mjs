@@ -142,9 +142,9 @@ test('skill definition is model-loadable, names triggers and keeps under limit',
   const ver = repoVersion();
   assert.equal(s.name, 'sem');
   assert.match(s.name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-  assert.deepEqual(s.say, ['SEM', '付费投流']);
+  assert.deepEqual(s.say, ['SEM', '付费投流', '开谷歌API']);
   assert.equal(s.metadata.version, ver);
-  assert.deepEqual(s.metadata.say, ['SEM', '付费投流']);
+  assert.deepEqual(s.metadata.say, ['SEM', '付费投流', '开谷歌API']);
   assert.ok(s.description.includes('SEM') && s.description.includes('付费投流'));
   assert.ok(s.content.includes('adspilot_book') && s.content.includes('mcp-adspilot'));
   assert.ok(s.content.length > 400 && s.content.length < LIMIT, 'body size ' + s.content.length);
@@ -155,7 +155,7 @@ test('skill definition is model-loadable, names triggers and keeps under limit',
   assert.ok(fs.existsSync(kitSkillPath), '.dsh/skills/sem/SKILL.md missing');
   const kitSkill = fs.readFileSync(kitSkillPath, 'utf8');
   assert.ok(kitSkill.includes('::ILANG::v5.0') && kitSkill.includes(`version: ${ver}`));
-  assert.ok(kitSkill.includes('SEM') && kitSkill.includes('付费投流'));
+  assert.ok(kitSkill.includes('SEM') && kitSkill.includes('付费投流') && kitSkill.includes('开谷歌API'));
 });
 
 test('shipped BOOK.md has exact double markers, matching version and no double em-dash', () => {
@@ -229,9 +229,9 @@ test('pages: a 20000-char module pages at block boundaries, toc labels pages, M#
   assert.throws(() => part(b, 'M#9'), /没有第 9 页/);
 });
 
-test('shipped BOOK.md modules are addressable and toc lists all six steps', () => {
+test('shipped BOOK.md modules are addressable and toc lists all seven steps', () => {
   const b = splitBook(bookText());
-  const wantIds = ['M0_SETUP', 'M1_LAUNCH_OFFER', 'M2_LP_CAMPAIGN', 'M3_DAILY_LOOP', 'M4_CALIBRATE_PLUGINS', 'M5_REPORT'];
+  const wantIds = ['M0_SETUP', 'M0_GOOGLE_ACCESS', 'M1_LAUNCH_OFFER', 'M2_LP_CAMPAIGN', 'M3_DAILY_LOOP', 'M4_CALIBRATE_PLUGINS', 'M5_REPORT'];
   assert.deepEqual(b.modules.map((m) => m.id), wantIds);
   const t = toc(b, ['- extra line']);
   for (const id of ['head', ...wantIds, 'tail', 'extra line']) assert.ok(t.includes(id), 'toc lacks ' + id);

@@ -3,7 +3,7 @@
   "id": "traffic/google-ads",
   "kind": "traffic",
   "name": "Google Ads（搜索）",
-  "version": "2.0.0",
+  "version": "2.3.0",
   "status": "alpha",
   "usage": "使用方法.md",
   "actions": {
@@ -13,24 +13,61 @@
     "report_api": "report_api.py",
     "budget": "budget_api.py",
     "convert": "convert_export.py",
-    "convert_api": "convert_api.py"
+    "convert_api": "convert_api.py",
+    "access_check": "access_check.py"
   },
   "credentials": [
-    { "env": "GOOGLE_ADS_DEVELOPER_TOKEN", "required": false, "note": "过渡期可带；2026-09-09 起已废弃，权限级别看 OAuth 所属的 Google Cloud 项目" },
-    { "env": "GOOGLE_ADS_CLIENT_ID", "required": false, "note": "api 路：用户自己的 OAuth 桌面客户端" },
-    { "env": "GOOGLE_ADS_CLIENT_SECRET", "required": false, "note": "api 路" },
-    { "env": "GOOGLE_ADS_REFRESH_TOKEN", "required": false, "note": "api 路：授权时同时勾 adwords 与 datamanager 两个 scope（转化上传走 Data Manager API）；新 refresh token 需 passkey 授权" },
-    { "env": "GOOGLE_ADS_CUSTOMER_ID", "required": false, "note": "api 路：不带横线" },
-    { "env": "GOOGLE_ADS_LOGIN_CUSTOMER_ID", "required": false, "note": "api 路：经理账号时" },
-    { "env": "GOOGLE_ADS_API_VERSION", "required": false, "note": "api 路：默认 v25，每季度按 Google 公告改" }
+    {
+      "env": "GOOGLE_ADS_DEVELOPER_TOKEN",
+      "required": false,
+      "note": "过渡期可带；2026-09-09 起已废弃，权限级别看 OAuth 所属的 Google Cloud 项目"
+    },
+    {
+      "env": "GOOGLE_ADS_CLIENT_ID",
+      "required": false,
+      "note": "api 路：用户自己的 OAuth 桌面客户端"
+    },
+    {
+      "env": "GOOGLE_ADS_CLIENT_SECRET",
+      "required": false,
+      "note": "api 路"
+    },
+    {
+      "env": "GOOGLE_ADS_REFRESH_TOKEN",
+      "required": false,
+      "note": "api 路：授权时同时勾 adwords 与 datamanager 两个 scope（转化上传走 Data Manager API）；新 refresh token 需 passkey 授权"
+    },
+    {
+      "env": "GOOGLE_ADS_CUSTOMER_ID",
+      "required": false,
+      "note": "api 路：不带横线"
+    },
+    {
+      "env": "GOOGLE_ADS_LOGIN_CUSTOMER_ID",
+      "required": false,
+      "note": "api 路：经理账号时"
+    },
+    {
+      "env": "GOOGLE_ADS_API_VERSION",
+      "required": false,
+      "note": "api 路：默认 v25，每季度按 Google 公告改"
+    }
   ],
   "external_apis": [
     "Google Ads 后台（manual 路，Agent 在用户浏览器里操作）",
     "googleads.googleapis.com searchStream（api 路，用户自有凭据）",
     "googleads.googleapis.com campaignBudgets/campaigns/campaignCriteria/adGroups/adGroupCriteria/adGroupAds/conversionActions:mutate、uploadConversionAdjustments（api 路）",
     "datamanager.googleapis.com events:ingest（api 路的转化上传，新接入必走）",
-    "oauth2.googleapis.com token"
+    "oauth2.googleapis.com token",
+    "用户自己的产品站（access_check site/answers：只读 GET 首页、隐私、条款）",
+    "googleads.googleapis.com KeywordPlanIdeaService generateKeywordIdeas（access_check tier：只读探针）"
   ],
-  "limits": { "conversion_upload_window_days": 90 },
-  "unattended": { "accepted": false, "days": 0, "note": "api 路四个动作齐，建改删与 Data Manager 转化上传（validate-only）都在真实账号实测通过；没有凭据自动退回 manual 路；七天无人值守验收待做" }
+  "limits": {
+    "conversion_upload_window_days": 90
+  },
+  "unattended": {
+    "accepted": false,
+    "days": 0,
+    "note": "api 路四个动作齐，建改删与 Data Manager 转化上传（validate-only）都在真实账号实测通过；没有凭据自动退回 manual 路；七天无人值守验收待做"
+  }
 }

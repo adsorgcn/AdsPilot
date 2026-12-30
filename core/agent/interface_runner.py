@@ -293,6 +293,8 @@ def preview_needed(key, req):
         return "spec" not in req
     if key == "traffic.convert_api":
         return "remove_action" in req
+    if key == "traffic.access_check":
+        return req["kind"] == "tier" or (req["kind"] == "site" and "html" not in req)
     offline = {"affiliate.offers":"offers","affiliate.commissions":"csv","affiliate.chargebacks":"commissions"}
     return key in offline and offline[key] not in req
 
@@ -611,7 +613,7 @@ def run_request(entry, request, tmp):
             req["config"] = tmp/"config.json"
             req["config"].write_text(json.dumps(cfg),encoding="utf-8")
     args = arguments(entry["argv_template"],req,tmp)
-    if apply and key in ("launch.run","loop.run","traffic.deploy","traffic.budget","traffic.convert_api","traffic.report_api","deploy.setup","ipintel.lookup","judge.eval","selfcheck.preflight"):
+    if apply and key in ("launch.run","loop.run","traffic.deploy","traffic.budget","traffic.convert_api","traffic.report_api","deploy.setup","ipintel.lookup","judge.eval","selfcheck.preflight","traffic.access_check"):
         args.append("--apply")
     if key == "loop.run" and not apply:
         args.append("--dry-run")

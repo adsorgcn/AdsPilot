@@ -32,6 +32,7 @@ run "$PY" plugins/traffic/google-ads/convert_export.py --selftest
 run "$PY" plugins/traffic/google-ads/deploy_api.py --selftest
 run "$PY" plugins/traffic/google-ads/convert_api.py --selftest
 run "$PY" plugins/traffic/google-ads/oauth_helper.py --selftest
+run "$PY" plugins/traffic/google-ads/access_check.py --selftest
 run "$PY" plugins/ipintel/ipapi-is/lookup.py --selftest
 run "$PY" core/selfcheck/preflight.py --selftest
 run "$PY" core/judge/calibrate.py --selftest

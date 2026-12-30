@@ -1,13 +1,14 @@
 ---
 name: sem
-version: 2.2.4
-description: "SEM 与付费投流工程书技能（AdsPilot）：说「SEM」或「付费投流」，用 adspilot_book 与 AdsPilot 脚本/MCP 带用户在自有账号与机器上从建站选品走到无人值守日循环。"
+version: 2.3.0
+description: "SEM 与付费投流工程书技能（AdsPilot）：说「SEM」或「付费投流」，用 adspilot_book 与 AdsPilot 脚本/MCP 带用户在自有账号与机器上从建站选品走到无人值守日循环；说「开谷歌API」只走谷歌 Ads API 权限判定环。"
 author: iLang Inc.
 homepage: https://ilang.ai
 license: MIT
 say:
   - SEM
   - 付费投流
+  - 开谷歌API
 ---
 
 # SEM / 付费投流（AdsPilot）
@@ -18,14 +19,14 @@ say:
 
 1. 调用工具 `adspilot_book`，`part=toc` 看目录与当前版本说明。
 2. 先取 `head`：角色、目标、永久合规边界与操作原则。
-3. 按目录顺序逐环读取与执行：`M0_SETUP` → `M1_LAUNCH_OFFER` → `M2_LP_CAMPAIGN` → `M3_DAILY_LOOP` → `M4_CALIBRATE_PLUGINS` → `M5_REPORT`。
+3. 按目录顺序逐环读取与执行：`M0_SETUP` → `M0_GOOGLE_ACCESS`（只在拿不到 Basic 级 Google Ads API 权限或用户说「开谷歌API」时走，只判不替做）→ `M1_LAUNCH_OFFER` → `M2_LP_CAMPAIGN` → `M3_DAILY_LOOP` → `M4_CALIBRATE_PLUGINS` → `M5_REPORT`。
 4. 每一环结束后调用 `adspilot_book` 取 `tail`，逐条对照 `::RUBRIC` 验收与 `::FALLBACK` 兜底。
 
 ## 工具与仓库接缝
 
 - **本机仓库**：实际执行脚本、默认 SOUL 与判断决策层 `f_v5` 位于用户本机克隆的 `AdsPilot` 目录（通常在 DSH 记忆仓库 `dsh-memory` 同级，即 `../AdsPilot`）。本插件只提供技能入口与工程书，绝不托管用户账号、账本或密钥。
-- **本地 MCP（推荐）**：按 `M0_SETUP` 把本机仓库的 `core/agent/mcp_server.py` 接入为 `mcp-adspilot`（共 39 个标准 JSON 接口，如 `agent.selfcheck`、`selfcheck.preflight`、`judge.judge`、`judge.eval`、`judge.calibrate`、`launch.run`、`loop.run`、`loop.simulate`、`selfcheck.acceptance`、`dsh.handoff`）。若当前未挂载 `mcp-adspilot`，亦可由本机 shell 直接调用 `python3 adspilot.py` 与各主干/插件脚本。
-- **中断续做**：先检查本机仓库是否存在 `runs/launch/launch.json`、`runs/run-*` 与 `../dsh-memory/handoff/CURRENT.md`；用户再次说出「SEM」或「付费投流」时，从上次未完成的一环继续。
+- **本地 MCP（推荐）**：按 `M0_SETUP` 把本机仓库的 `core/agent/mcp_server.py` 接入为 `mcp-adspilot`（共 40 个标准 JSON 接口，如 `agent.selfcheck`、`selfcheck.preflight`、`judge.judge`、`judge.eval`、`judge.calibrate`、`launch.run`、`loop.run`、`loop.simulate`、`selfcheck.acceptance`、`dsh.handoff`）。若当前未挂载 `mcp-adspilot`，亦可由本机 shell 直接调用 `python3 adspilot.py` 与各主干/插件脚本。
+- **中断续做**：先检查本机仓库是否存在 `runs/launch/launch.json`、`runs/run-*` 与 `../dsh-memory/handoff/CURRENT.md`；用户再次说出「SEM」或「付费投流」时，从上次未完成的一环继续；说「开谷歌API」时只走 `M0_GOOGLE_ACCESS`：判站、判答案、给清单、探针验级，不替用户点控制台或提交表单。
 
 ## 红线与分工
 

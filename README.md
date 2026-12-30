@@ -10,7 +10,7 @@
 
 传统的投放 SaaS 是「平台替你干活」：你登录它的后台，把账号托管给它，按月付费，它替你建广告、看报表、调预算。这个架构下登录、计费、多租户、托管 token 一样都少不了，而且它永远在替你做判断，你看不见它怎么判的。
 
-AdsPilot 反过来，是「你的 Agent 替你干活」。仓库里没有一个要编译的程序、没有后台、没有账号系统。它是一套写给 Agent 看的使用方法，加一组只用 Python 标准库的小脚本（同时提供 39 个标准 JSON / MCP 工具与 DeepSeek Harness 插件组合包 `adspilot`）。使用方法用 [iLang](https://ilang.ai) 写，所以 Claude Code、Codex、DSH 或别的 Agent 读到的是同一份，执行出来也是同一个样子。你的 Agent 读完入口文件，先自检这台机器够不够格，然后按使用方法在你自己的 Google Ads 和 CJ / Impact 账号上建广告、拉报表、对账、把转化灌回去，每天自己跑一轮。
+AdsPilot 反过来，是「你的 Agent 替你干活」。仓库里没有一个要编译的程序、没有后台、没有账号系统。它是一套写给 Agent 看的使用方法，加一组只用 Python 标准库的小脚本（同时提供 40 个标准 JSON / MCP 工具与 DeepSeek Harness 插件组合包 `adspilot`）。使用方法用 [iLang](https://ilang.ai) 写，所以 Claude Code、Codex、DSH 或别的 Agent 读到的是同一份，执行出来也是同一个样子。你的 Agent 读完入口文件，先自检这台机器够不够格，然后按使用方法在你自己的 Google Ads 和 CJ / Impact 账号上建广告、拉报表、对账、把转化灌回去，每天自己跑一轮。
 
 它分两块，一条判据切开：**凡是要对外部 API 说话的，就是插件；剩下的全是主干。** 主干不依赖任何一家外部服务，任何一个插件消失，主干照样跑，只是笨一点。加一家平台或一家联盟，只加一个目录，主干一行不改。
 
@@ -31,7 +31,7 @@ skills/       DSH 运行时技能定义（sem，触发词 SEM / 付费投流）
 BOOK.md       iLang v5 工程书（M0_SETUP 到 M5_REPORT，由 adspilot_book 分段读取）
 integrations/ 宿主接入：DSH Cordis 插件入口（index.mjs）、MCP 模板、handoff 与测试
 soul/         默认 SOUL、SOUL 接口、SOUL API 接口说明
-schemas/      manifest · judgment · report · traffic-spec · traffic-report · commissions · 39 项接口 schema
+schemas/      manifest · judgment · report · traffic-spec · traffic-report · commissions · 40 项接口 schema
 reference/    iLang runtime 与语法校验器（钉版本） · affiliate-design · v1 交接
 ```
 
@@ -39,7 +39,7 @@ reference/    iLang runtime 与语法校验器（钉版本） · affiliate-desig
 
 ## 走到哪了
 
-截至 2026-11-22，版本 2.2.3。下面每一块都有代码、有使用方法、有自测，区别只在有没有碰过真实世界。
+截至 2026-12-30，版本 2.3.0。下面每一块都有代码、有使用方法、有自测，区别只在有没有碰过真实世界。
 
 | 部件 | 状态 | 真实世界 |
 |---|---|---|
@@ -52,6 +52,7 @@ reference/    iLang runtime 与语法校验器（钉版本） · affiliate-desig
 | 无人值守循环与哨兵 | 完成 | 外部写统一收口至双开关门控（显式 `--apply` 且配置布尔 `true`），佣金报表缺失或过期按表现未知处理，随附调度模板默认显式 `--dry-run`，支持 `retry_later`、7 天模拟验收与哨兵脱敏告警；真实七天待学员环境 |
 | 默认 SOUL | 完成 | 金额按美元定义、按账户币种折算；出价与预算照谷歌推荐；出价方式默认尽可能多点击；自定义边界由代码强制执行；阈值校准仍待真实数据 |
 | 插件 Google Ads | **真实账号实测通过** | 建系列、改预算改出价暂停词加否定词、删系列、拉报表、Data Manager 转化上传（validate-only）在 2.0.x 核通；新增 `oauth_helper.py` 走离线自测 |
+| 谷歌 Ads API 权限判定（只判不替做） | 完成 | `access_check.py` 判站、判答案、探针验级与 11 步带值清单走离线自测；用户自己申请，Agent 不替点不替交；实盘探针待用户凭据 |
 | 插件 CJ | **真实账号实测通过** | offers 187 家分页取齐、link 装 sid、commissions 切段查询、chargebacks，全通（只读） |
 | 插件 Impact | **真凭据只读实测** | 认证通；账号零个已加入项目时 0 行返回并按设计降级；API 不给 EPC，由用户指定后按实跑报表校准 |
 | 插件 判断 llm / jev / soul-api / _template | 完成 | 统一 `--soul` 与 JSON 契约，附 `_template` 与本地回环自测；未连真付费端点 |
@@ -59,13 +60,15 @@ reference/    iLang runtime 与语法校验器（钉版本） · affiliate-desig
 | 选品第一条（词的出价 < 每次点击赚的钱） | **真实账号实测通过** | CJ 前 10 家查词算账，3 家过、7 家出局，过线的词直接带给建系列 |
 | 插件 关键词（Google Ads Keyword Planner） | **真实账号实测通过** | 用商家首页当种子出品类词，带月搜索与首页出价 |
 | DSH 3.1 插件包、工程书与交接 | 完成 | 同仓提供 npm `adspilot` 组合包（对齐 `ilang.ai` 主页与中英双语检索词）、`BOOK.md`、`sem` 技能（触发 `SEM` / `付费投流`）、`adspilot_book` 分页工具与 `dsh.handoff`；16 项 Node 测试与严格 iLang 校验全过 |
-| 统一 JSON 接口与 MCP | 完成 | 39 个接口与 `daily.py` 共用集中式双开关写门控（`write_gate.py`），137 项真值表与跨通道隔离回归自测全过 |
+| 统一 JSON 接口与 MCP | 完成 | 40 个接口与 `daily.py` 共用集中式双开关写门控（`write_gate.py`），137 项真值表与跨通道隔离回归自测全过 |
 | 插件 IP 情报（ipapi.is） | alpha | 离线样例 |
 | 七天验收与校准提议 | 完成 | 结合只读账本 P90 归因窗口与轮次汇率/去重输出提议；7 天模拟验收与校准自测通过，真实七天待学员环境 |
 
-以往的开局记录见上表，覆盖落地位、系列和账本。2.2.3 修复了转化上传回执后的表现归零与佣金报表缺失或过期误触发止损两处缺陷，未新增真实账号实盘运行；SOUL 阈值校准和真实七天运行仍需学员环境。
+以往的开局记录见上表，覆盖落地位、系列和账本。2.3.0 加了谷歌 Ads API 权限判定环（只判不替做），没有新增真实账号实盘运行；SOUL 阈值校准和真实七天运行仍需学员环境。
 
 ## 进度记录
+
+**2026-12-30，2.3.0**。developer token 落日后，Google Ads API 的级别跟着 Google Cloud 项目走，Basic 以品牌验证为前提，三道门谷歌只留了控制台。这版不替用户走那三道门，加一个只判不替做的环：`access_check.py site` 判用户的产品站够不够品牌验证（自有域而非 ai.studio、run.app 这类共享子域，首页说得清产品，隐私政策同域且提到 Google 用户数据，无登录墙无占位符），顺手给出 11 步带值的控制台清单与申请表答案槽位；`answers` 判 Agent 写的答案是不是按这个站写的（含应用名、域名、站内词，和模板句重合就不过，所以两个用户的答案不会一样）；`tier` 用用户自己的凭据打一次只读探针分出 Basic、Explorer、Test。用户自己点、自己交、自己验域名，能不能过是谷歌审。接口到 40 个，工程书加 `M0_GOOGLE_ACCESS`，技能加触发词「开谷歌API」。全量离线自测、40 项接口校验、Node 测试与严格 iLang 语法检查全过；`f_v5` 一行未动，没有碰真实账号。
 
 **2026-11-22，2.2.3**。修掉一处会影响止损判断的独立缺陷，`f_v5` 冻结层逐字未动。之前 `reconcile.py` 在转化标为已上传后只返回待上传队列，`daily.py` 直接拿这份待上传列表计算系列和关键词表现，导致一笔转化上传成功后下一轮跑批反而被当成零转化；佣金报表没拉到或已过期也走同一条归零逻辑，达到阈值时可能误判暂停或降预算。现在拆清两件事：一，已上传等于不重传（`rows` 仍只装待上传项），但 `window_rows` 与账本历史转化继续计入同一窗口的系列、关键词与报告表现；二，佣金报表缺失、API 失败、过期或窗口残缺时标记表现未知（`conversions` 与 `commission` 为 `None`），判断层跳过依赖转化和 ROI 的暂停与降预算规则且不盲目加预算，同时硬性支出上限（`test_spend_total` / `caps.stop_loss_spend`）和出价上限照常执行。若线上此前已开启自动执行，建议先人工复核依赖转化的停投与降预算记录。`reconcile`、`judge`、`daily` 新增回归自测与全套 `tests/run.sh`、7 天模拟验收、16 项 Node 测试全绿，没有碰真实账号。
 

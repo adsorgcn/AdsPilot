@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "traffic.access_check request",
+  "type": "object",
+  "properties": {
+    "apply": {
+      "type": "boolean"
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "config": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "site",
+        "answers",
+        "tier"
+      ]
+    },
+    "url": {
+      "type": "string",
+      "minLength": 8,
+      "pattern": "^https?://"
+    },
+    "app_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "support_email": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120
+    },
+    "html": {
+      "type": "object",
+      "properties": {
+        "homepage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "privacy": {
+          "type": "string"
+        },
+        "terms": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "homepage"
+      ],
+      "additionalProperties": false
+    },
+    "answers": {
+      "type": "object",
+      "minProperties": 1
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "properties": {
+        "kind": {
+          "const": "site"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "url"
+          ]
+        },
+        {
+          "required": [
+            "html"
+          ]
+        }
+      ]
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "answers"
+        }
+      },
+      "required": [
+        "answers"
+      ]
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "tier"
+        }
+      }
+    }
+  ]
+}

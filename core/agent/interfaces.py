@@ -47,6 +47,7 @@ PLUGIN = {
     "traffic.convert": ("--conversions={conversions:json} --out={out} --timezone={timezone}", "本地 CSV/调整 CSV；仅返回行数与文件引用"),
     "traffic.convert_api": ("--conversions={conversions:json} --remove-action={remove_action} --timezone={timezone} --conversion-name={conversion_name} --transport={transport}", "转化上传/撤销结果"),
     "ipintel.lookup": ("", "stdin IP 列表 → rows 情报记录"),
+    "traffic.access_check": ("{kind} --url={url} --app-name={app_name} --support-email={support_email} --html={html:json} --answers={answers:json}", "站判定与带值清单、答案判定或级别探针"),
 }
 EXISTING = {
     "judge.judge": "judgment", "loop.run": "report", "traffic.spec": "traffic-spec",
@@ -171,6 +172,7 @@ BASELINE = {
     "traffic.convert": ("--conversions FILE --out CSV [--timezone]", "转化 JSON、账本", "无"),
     "traffic.convert_api": ("--conversions FILE/--remove-action [--transport --conversion-name --timezone --validate-only --apply]", "转化 JSON、本地账本或操作名", "无"),
     "ipintel.lookup": ("--input/标准输入 [--apply]", "IP 列表", "仅契约"),
+    "traffic.access_check": ("site/answers/tier [--url --app-name --support-email --html FILE --answers FILE] [--apply]", "产品站首页、答案草稿或自有凭据", "2.3.0 新增"),
 }
 
 

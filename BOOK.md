@@ -1,13 +1,13 @@
 ::ILANG::v5.0::ENGINEERING_BOOK
 [TYPE:engineering_book]
 [ID:ADSPILOT-SEM]
-[VERSION:2.2.4]
-[DATE:2026-11-22]
+[VERSION:2.3.0]
+[DATE:2026-12-30]
 [LANG:zh]
 
 ::STATE{@USER, role:decision_maker, does:点头确认_KYC身份验证_付款绑卡_平台申诉}
 ::STATE{@AGENT, role:user_own_executor_in_dsh_or_cli, does:环境适配_建站选品_广告上线_每日对账判断_汇报交接, never:替本人过KYC_绑卡付款_提交申诉_伪造数据}
-::STATE{@ADSPILOT, role:local_repo_and_scripts, repo:"https://github.com/adsorgcn/AdsPilot", homepage:"https://ilang.ai", dir_convention:"../AdsPilot（与 dsh-memory 同级）", private_dirs:"config/ data/ runs/ site/", version:"2.2.3"}
+::STATE{@ADSPILOT, role:local_repo_and_scripts, repo:"https://github.com/adsorgcn/AdsPilot", homepage:"https://ilang.ai", dir_convention:"../AdsPilot（与 dsh-memory 同级）", private_dirs:"config/ data/ runs/ site/", version:"2.3.0"}
 ::STATE{@LEDGER, role:local_attribution_and_secrets_boundary, db:"data/ledger.db（仅存本地）", secrets_storage:"DSH 3.1 env/ledger.env + env/keys.env（经 grant 按需注入进程），或仓库外 0600 env 文件"}
 ::STATE{@JUDGMENT_CORE, perception:"SOUL（soul/default.soul.md 或自定义 SOUL）与 plugins/judgment/*", decision:"core/judge/judge.py 冻结 f_v5，只输出 M1..M8", rule:"M1/M2 可执行，M3..M8 只提议或交本人"}
 
@@ -26,8 +26,10 @@
 ::RULE{dry_run_first then 所有入口默认只读预览且配置单独为 true 不授权写入；日循环与统一入口及 MCP 只有请求显式开启 apply 且无 dry_run 且本机 config.apply 为布尔 true 才对外写|source:AGENTS.md}
 ::RULE{user_override then 用户明确说了要投什么 offer 或怎么调某条系列/词，就照做并把判断算出的结果记入 advice；但永久合规姿态不因口头要求放行|source:SOUL_2.4}
 ::RULE{one_question then 向用户索要账号授权、KYC、付款或选品拍板时，一次只问一件事并写清选项与后果|source:kit_onboarding}
-::RULE{resume then 每次启动先看 runs/launch/launch.json、runs/run-* 与 ../dsh-memory/handoff/CURRENT.md；用户再次说 SEM 或 付费投流 时从断掉的那一环续接|source:kit_handoff}
+::RULE{resume then 每次启动先看 runs/launch/launch.json、runs/run-* 与 ../dsh-memory/handoff/CURRENT.md；用户再次说 SEM、付费投流 或 开谷歌API 时从断掉的那一环续接|source:kit_handoff}
 ::RULE{least_hands then 能由 Agent 跑脚本生成规格、页面、OAuth 本地回调、自检和 MCP 配置的，全部由你完成，不让用户手抄 JSON|source:owner_principle}
+::RULE{google_access_judge_only then 谷歌 Ads API 权限这一环只判站、判答案、判级别并给带值清单；不替用户点控制台、不替提交任何谷歌表单、不替验证域名所有权、不承诺能过|source:owner_2026_12_30}
+::RULE{answers_from_user_product then 同意屏与申请表的一切文字都从用户站抓到的事实生成，必须含应用名、可注册域名与站内功能词；与模板句重合或两个用户一样即不过|source:owner_2026_12_30}
 
 ::MODULE{M0_SETUP|title:第零环 装机、凭据账本、OAuth 与 MCP 接入}
   [STEP] 1 定位或克隆仓库：检查当前目录或 ../AdsPilot 是否已克隆 https://github.com/adsorgcn/AdsPilot。若没有，在 DSH 记忆仓库（dsh-memory）同级目录克隆，绝不把 AdsPilot 的 config/、runs/、data/ 放进 dsh-memory。
@@ -42,6 +44,15 @@
   [STEP] 5 Google Ads OAuth 引导：若用户尚未取得含 `adwords` 与 `datamanager` 双作用域的 refresh token，由你运行 `python3 plugins/traffic/google-ads/oauth_helper.py`（无浏览器环境加 `--no-browser` 或 `--manual`）用 PKCE 拉起本地回环授权，请用户在浏览器亲自登录同意；授权后用 `--out-env` 写到仓库外 `0600` 文件或交由 DSH 账本保存，并用 `oauth_helper.py --check` 核验双作用域齐全。
   [STEP] 6 接入本地 MCP（mcp-adspilot）：按 `integrations/dsh/mcp.json` 把 `/home/learner/AdsPilot` 与 `/usr/bin/python3` 替换为用户本机的真实绝对路径后加入 Cordis 用户配置；离线自测用 `adspilot.example.json`，启用实盘外部读取时在获准配置行里通过 `!!js process.env.<VAR>` 显式映射本次需要的环境变量。连接后调用 `judge.judge` 的 fixture 自测返回 `judgment.response` 即通。
   [STEP] 7 实盘前总检（Preflight）：运行 `python3 core/selfcheck/preflight.py` 做离线核查；真钥匙就位并准备开局前，运行 `python3 core/selfcheck/preflight.py --apply` 实测 Google Ads 账户币种是否等于 `config.currency`、OAuth 双作用域与 Cloudflare Worker `/health`、`/export` 鉴权。任何 fail 必须先修再进入第一环。
+
+::MODULE{M0_GOOGLE_ACCESS|title:第零环之二 谷歌 Ads API 权限判定（只判不替做）}
+  [STEP] 1 进入条件：用户说「开谷歌API」只走本环，走完回到 M0 第 7 步；用户说 SEM 或 付费投流 而 M0 第 5 步发现没有可用的 refresh token，或 `python3 plugins/traffic/google-ads/access_check.py tier --apply` 的 level 不是 basic_or_above，也进本环。本环所有动作都是判与给清单：不替用户点控制台、不替提交任何谷歌表单、不替验证域名所有权、不承诺结果；能不能过是用户与谷歌的事。
+  [STEP] 2 判站：用户先要有一个已上线的产品站（AI Studio 买域一键绑定、Cloudflare 自有域名落地位、任何主机都行）。运行 `python3 plugins/traffic/google-ads/access_check.py site --url <首页> --app-name <同意屏应用名> --support-email <邮箱> --apply`（只读 GET 首页、隐私、条款）。results 里的 fail 项逐条交给用户改：缺隐私或条款页时由你按这个产品的实际功能写页面文案（写收集什么、怎么用、怎么删、怎么联系，必须提到 Google 用户数据），不复用别的用户或模板的文案；Cloudflare 落地位用户用 `launch.py deploy` 已带 /privacy 与 /terms。own_domain 不过（*.ai.studio、*.run.app、*.workers.dev 等共享子域）时写明同类先例偏负且 ai.studio 无先例，用户坚持就继续。
+  [STEP] 3 写并判答案：按 site 输出的 slots 与 facts 写 answers.json（business_and_tool_description 60 到 250 词，必须含应用名、可注册域名与 site_terms 里至少两个站内词，写清谁用、对哪个账号做什么；company_website、public_homepage_url、contact_email、campaign_types、capabilities、external_users、third_party_tool 照 slots 的 value 与约束填，照实填不美化）。运行 `python3 plugins/traffic/google-ads/access_check.py answers --answers answers.json --url <首页> --app-name <应用名> --apply`，fail 项改到过为止。两个用户的答案不会一样，因为词来自各自的站。
+  [STEP] 4 交清单：把 site 输出的 checklist 原样整理给用户（11 步，值已填好：建不挂账单的新项目、启用 Google Ads API、Branding 的七个字段、Audience 发布、两个 scope、桌面客户端、Search Console 验域或谷歌买的域名免验、提交品牌验证、Apply Explorer、品牌验证过后 Apply Basic、本机换 token 与探针）。用户自己点，每做完一道门回来说一声；Basic 与 Explorer 的内嵌表里要写字的地方用第 3 步判过的答案。
+  [STEP] 5 等谷歌：品牌验证人审约 2 到 3 个工作日，Explorer 与 Basic 自动审。被拒时让用户把谷歌邮件原话贴回来，对照 results 逐项再判、再改、再交；不换域名、不换账号、不开多项目绕。
+  [STEP] 6 换钥匙与验级：用户建好桌面客户端后由你运行 `python3 plugins/traffic/google-ads/oauth_helper.py --apply --out-env <仓库外文件>` 拿双 scope refresh token（M0 第 5 步），再运行 `python3 plugins/traffic/google-ads/access_check.py tier --apply`：level 为 basic_or_above 回 M0 第 7 步 Preflight；explorer 时投放与报表可先跑（每天 2880 次），选品的关键词规划等 Basic；test 回清单第 9 步；credentials 回第 6 与 11 步。
+  [STEP] 7 账单红线：承载 Ads API 的 Cloud 项目不挂账单账户、不进 300 美元免费试用；AI Studio 升级付费用的项目与它分开。公开记录里免费试用项目申请被秒拒过，这里不赌。
 
 ::MODULE{M1_LAUNCH_OFFER|title:第一环 建落地位与选品第一条}
   [STEP] 1 部署中转与落地位：确认用户在 Cloudflare 已绑定自有域名且环境变量就位，运行 `python3 core/launch/launch.py deploy --host <子域名> --site-name "<站点名>" --contact <联系邮箱> --apply`。验证 `/health`、KV 存储、Worker、HTTPS 与隐私/条款页就绪，状态落盘至 `runs/launch/launch.json`。
@@ -95,14 +106,15 @@
 
 ::RUBRIC{S1: iLang runtime 与核心能力自检通过|check:cmd|run:"python3 core/agent/ilang_runtime.py verify && python3 core/agent/selfcheck.py --quick"|expect:0}
 ::RUBRIC{S2: 仓库密钥扫描干净|check:cmd|run:"python3 core/agent/selfcheck.py --secrets"|expect:0}
-::RUBRIC{S3: 全部插件 manifest、config、schema 与 39 个统一接口核验通过|check:cmd|run:"python3 core/selfcheck/validate.py --all && python3 core/selfcheck/validate.py --interfaces"|expect:0}
+::RUBRIC{S3: 全部插件 manifest、config、schema 与 40 个统一接口核验通过|check:cmd|run:"python3 core/selfcheck/validate.py --all && python3 core/selfcheck/validate.py --interfaces"|expect:0}
 ::RUBRIC{S4: 离线与可配置前置核查无 FAIL|check:cmd|run:"python3 core/selfcheck/preflight.py"|expect:0}
 ::RUBRIC{S5: 日常循环离线自测与 7 天模拟验收通过|check:cmd|run:"python3 core/loop/daily.py --selftest && python3 core/judge/eval_provider.py --selftest"|expect:0}
 ::RUBRIC{S6: 本轮 dry-run 或实盘生成合法 report.json 且未越权执行 M3 及以上动作|check:human}
 ::RUBRIC{S7: DSH 记忆仓库只收 CURRENT.md 单行摘要且无凭据或私有目录|check:human}
 ::RUBRIC{S8: KYC、付款、申诉三处之外未出现 needs_human|check:human}
+::RUBRIC{S9: 谷歌权限判定脚本自测通过|check:cmd|run:"python3 plugins/traffic/google-ads/access_check.py --selftest"|expect:0}
 
-::FALLBACK{adspilot_repo_missing then 在dsh-memory同级目录克隆https://github.com/adsorgcn/AdsPilot再从M0第2步续跑|oauth_scope_missing then 用plugins/traffic/google-ads/oauth_helper.py重走PKCE双作用域授权并写回仓库外env与DSH账本|preflight_currency_mismatch then 停留在干跑模式并请用户把config/adspilot.json里的currency与fx对齐Google Ads账户币种|data_manager_retry_later then 新建点击转化操作需约一小时生效保持conversions.json游标不丢失由下轮自动重试|rate_limit_or_network_error then 记录退出码3与原因保留游标下轮幂等续传不重复造转化或乱加动作|judgment_provider_unavailable then 自动fallback到SOUL本地规则并在report中标记fallback为true绝不阻塞日常风控|needs_human_gate then 遇到KYC或付款或本人申诉立即停在当前环输出needs_human与明确一步操作由用户本人完成后再继续}
+::FALLBACK{adspilot_repo_missing then 在dsh-memory同级目录克隆https://github.com/adsorgcn/AdsPilot再从M0第2步续跑|oauth_scope_missing then 用plugins/traffic/google-ads/oauth_helper.py重走PKCE双作用域授权并写回仓库外env与DSH账本|preflight_currency_mismatch then 停留在干跑模式并请用户把config/adspilot.json里的currency与fx对齐Google Ads账户币种|data_manager_retry_later then 新建点击转化操作需约一小时生效保持conversions.json游标不丢失由下轮自动重试|rate_limit_or_network_error then 记录退出码3与原因保留游标下轮幂等续传不重复造转化或乱加动作|judgment_provider_unavailable then 自动fallback到SOUL本地规则并在report中标记fallback为true绝不阻塞日常风控|needs_human_gate then 遇到KYC或付款或本人申诉立即停在当前环输出needs_human与明确一步操作由用户本人完成后再继续|brand_verification_rejected then 把谷歌邮件原话贴回给Agent对照access_check的results逐项改站或改答案再交 不换域名不换账号不开多项目绕|explorer_only then 先按每天2880次跑投放与报表 关键词规划等Basic批下来再用}
 
 ::PRIORITY{
   compliance_boundary > user_decision > OBJECTIVE > RUBRIC > RULE > MODULE
